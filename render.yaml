@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: resqnet-backend
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: ALLOWED_ORIGINS
+        value: https://your-resqnet-app.vercel.app
+      - key: ALLOW_ORIGIN_REGEX
+        value: ^https://.*\.vercel\.app$
+      - key: DB_PATH
+        value: ./resqnet.db
+    # NOTE on persistence:
+    # Render Free containers use an ephemeral filesystem (SQLite resets on redeploy/sleep).
+    # For persistent production data on Render:
+    # 1) Upgrade to a paid plan and attach a Persistent Disk at /var/data (set DB_PATH=/var/data/resqnet.db), OR
+    # 2) Migrate storage to Render Managed PostgreSQL / external Postgres (recommended for multi-worker/scale).
